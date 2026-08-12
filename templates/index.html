@@ -3,65 +3,131 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Advanced Password Analyzer</title>
-    <link rel="stylesheet" href="../static/styles.css">
+    <title>PassGuard - Password Strength Checker</title>
+    <!-- Use absolute path with query string to bust cache -->
+    <link rel="stylesheet" href="/static/styles.css?v=12">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
-    <div class="container">
-        <h1>Shield Check</h1>
-        <p class="subtitle">Analyze and secure your passwords</p>
+    <div class="app-container">
         
-        <div class="form-group">
-            <label>Application / Service</label>
-            <select id="app_name">
-                <option value="" disabled selected>Select an application</option>
-                <option value="Gmail">Gmail</option>
-                <option value="Facebook">Facebook</option>
-                <option value="Instagram">Instagram</option>
-                <option value="Twitter / X">Twitter / X</option>
-                <option value="LinkedIn">LinkedIn</option>
-                <option value="Netflix">Netflix</option>
-                <option value="Amazon">Amazon</option>
-                <option value="GitHub">GitHub</option>
-                <option value="Other">Other</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label>Username / Phone</label>
-            <input type="text" id="username" placeholder="Enter your username">
-        </div>
-
-        <div class="form-group">
-            <label>Password</label>
-            <input type="password" id="password" placeholder="••••••••••••">
-        </div>
-
-        <button onclick="checkStrength()">Analyze Strength</button>
-
-        <div id="result" class="result">
-            <div class="strength-header">
-                <h3 id="strength-text">Strength: --</h3>
-                <span id="score-badge" class="score-badge">0/5</span>
+        <div class="header">
+            <div class="logo-container">
+                <div class="logo-shield">
+                    <i data-lucide="shield" class="shield-outline"></i>
+                    <i data-lucide="lock" class="lock-inner"></i>
+                </div>
             </div>
+            <h1>Pass<span>Guard</span></h1>
+            <p>Password Strength Checker</p>
+            <div class="header-divider"></div>
+        </div>
+
+        <div class="input-section">
             
-            <div class="meter-bg">
-                <div id="meter-fill" class="meter-fill"></div>
+            <!-- Application Name -->
+            <div class="input-row row-1">
+                <div class="icon-box">
+                    <i data-lucide="briefcase"></i>
+                </div>
+                <div class="input-col">
+                    <div class="label-wrap">
+                        <i data-lucide="briefcase"></i>
+                        <label>Application Name</label>
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="text" id="app_name" placeholder="Enter application name">
+                        <i data-lucide="briefcase" class="input-icon-right"></i>
+                    </div>
+                </div>
             </div>
 
-            <ul id="feedback-list" class="feedback-list">
-                <!-- Feedback items go here -->
-            </ul>
+            <!-- Username -->
+            <div class="input-row row-2">
+                <div class="icon-box">
+                    <i data-lucide="user"></i>
+                </div>
+                <div class="input-col">
+                    <div class="label-wrap">
+                        <i data-lucide="user"></i>
+                        <label>Username</label>
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="text" id="username" placeholder="Enter your username">
+                        <i data-lucide="user" class="input-icon-right"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="input-row row-3">
+                <div class="icon-box">
+                    <i data-lucide="lock"></i>
+                </div>
+                <div class="input-col">
+                    <div class="label-wrap">
+                        <i data-lucide="lock"></i>
+                        <label>Password</label>
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" placeholder="Enter your password">
+                        <i data-lucide="eye" class="input-icon-right" id="toggle-password"></i>
+                    </div>
+                </div>
+            </div>
+
         </div>
+
+        <!-- Strength Meter -->
+        <div class="strength-section">
+            <div class="strength-header">
+                <span>Password Strength</span>
+                <span id="strength-text">--</span>
+            </div>
+            <div class="bars">
+                <div class="bar" id="bar-1"></div>
+                <div class="bar" id="bar-2"></div>
+                <div class="bar" id="bar-3"></div>
+                <div class="bar" id="bar-4"></div>
+            </div>
+        </div>
+
+        <button onclick="checkStrength()" class="btn-check">
+            <i data-lucide="shield-check"></i> Check Strength
+        </button>
+
+        <div class="info-box">
+            <i data-lucide="info"></i>
+            <p>Use a mix of uppercase, lowercase, numbers and special characters for a strong and secure password.</p>
+        </div>
+
     </div>
 
     <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Password visibility toggle
+        const togglePassword = document.getElementById('toggle-password');
+        const passwordInput = document.getElementById('password');
+
+        togglePassword.addEventListener('click', function () {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            if(type === 'text') {
+                togglePassword.style.color = '#fff';
+            } else {
+                togglePassword.style.color = '#4b5563';
+            }
+        });
+
         async function checkStrength() {
             const appName = document.getElementById('app_name').value;
             const username = document.getElementById('username').value;
             const pwd = document.getElementById('password').value;
             
-            if (!pwd) return; // Basic validation
+            if (!pwd) return; 
             
             const res = await fetch('/api/check', {
                 method: 'POST', 
@@ -71,44 +137,44 @@
             
             const data = await res.json();
             
-            // Show result container
-            document.getElementById('result').style.display = 'block';
-            
-            // Set Text & Score
             const strengthText = document.getElementById('strength-text');
-            const scoreBadge = document.getElementById('score-badge');
+            const bars = [
+                document.getElementById('bar-1'),
+                document.getElementById('bar-2'),
+                document.getElementById('bar-3'),
+                document.getElementById('bar-4')
+            ];
             
-            strengthText.textContent = `Strength: ${data.strength}`;
-            scoreBadge.textContent = `${data.score}/5`;
+            // Reset bars
+            bars.forEach(bar => bar.style.background = '#1e2532');
             
-            // Set dynamic colors based on strength
-            let colorClassText = 'text-weak';
-            let colorClassBg = 'bg-weak';
-            let percentage = (data.score / 5) * 100;
-            
-            if (data.strength === "Strong") {
-                colorClassText = 'text-strong';
-                colorClassBg = 'bg-strong';
-            } else if (data.strength === "Moderate") {
-                colorClassText = 'text-moderate';
-                colorClassBg = 'bg-moderate';
+            let color = '#ef4444'; // Red
+            let strengthLabel = "Weak";
+            let barsToFill = 1;
+
+            if (data.score >= 4) {
+                color = '#10b981'; // Green
+                strengthLabel = "Strong";
+                barsToFill = 4;
+            } else if (data.score >= 3) {
+                color = '#f59e0b'; // Yellow
+                strengthLabel = "Moderate";
+                barsToFill = 3;
+            } else if (data.score >= 2) {
+                color = '#f59e0b'; // Yellow
+                strengthLabel = "Fair";
+                barsToFill = 2;
+            }
+
+            // Fill bars based on score
+            for (let i = 0; i < barsToFill; i++) {
+                if (bars[i]) {
+                    bars[i].style.background = color;
+                }
             }
             
-            // Clear old color classes
-            strengthText.className = colorClassText;
-            
-            // Animate meter
-            const meterFill = document.getElementById('meter-fill');
-            meterFill.className = `meter-fill ${colorClassBg}`;
-            meterFill.style.width = `${percentage}%`;
-            
-            // Set Feedback list
-            const feedbackList = document.getElementById('feedback-list');
-            if (data.feedback.length > 0) {
-                feedbackList.innerHTML = data.feedback.map(f => `<li>${f}</li>`).join('');
-            } else {
-                feedbackList.innerHTML = `<li>Awesome! Your password meets all security criteria.</li>`;
-            }
+            strengthText.textContent = strengthLabel.toUpperCase();
+            strengthText.style.color = color;
         }
     </script>
 </body>
