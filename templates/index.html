@@ -2,34 +2,113 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Password Strength Checker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Password Analyzer</title>
     <link rel="stylesheet" href="../static/styles.css">
 </head>
 <body>
     <div class="container">
-        <h1>Password Strength Checker</h1>
+        <h1>Shield Check</h1>
+        <p class="subtitle">Analyze and secure your passwords</p>
+        
+        <div class="form-group">
+            <label>Application / Service</label>
+            <select id="app_name">
+                <option value="" disabled selected>Select an application</option>
+                <option value="Gmail">Gmail</option>
+                <option value="Facebook">Facebook</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Twitter / X">Twitter / X</option>
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="Netflix">Netflix</option>
+                <option value="Amazon">Amazon</option>
+                <option value="GitHub">GitHub</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Username / Phone</label>
+            <input type="text" id="username" placeholder="Enter your username">
+        </div>
+
         <div class="form-group">
             <label>Password</label>
-            <input type="password" id="password">
+            <input type="password" id="password" placeholder="••••••••••••">
         </div>
-        <button onclick="checkStrength()">Analyze</button>
-        <div id="result" class="result"></div>
+
+        <button onclick="checkStrength()">Analyze Strength</button>
+
+        <div id="result" class="result">
+            <div class="strength-header">
+                <h3 id="strength-text">Strength: --</h3>
+                <span id="score-badge" class="score-badge">0/5</span>
+            </div>
+            
+            <div class="meter-bg">
+                <div id="meter-fill" class="meter-fill"></div>
+            </div>
+
+            <ul id="feedback-list" class="feedback-list">
+                <!-- Feedback items go here -->
+            </ul>
+        </div>
     </div>
+
     <script>
         async function checkStrength() {
+            const appName = document.getElementById('app_name').value;
+            const username = document.getElementById('username').value;
             const pwd = document.getElementById('password').value;
+            
+            if (!pwd) return; // Basic validation
+            
             const res = await fetch('/api/check', {
-                method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({password: pwd})
+                method: 'POST', 
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({password: pwd, app_name: appName, username: username})
             });
+            
             const data = await res.json();
-            const resultDiv = document.getElementById('result');
-            resultDiv.style.display = 'block';
-            let html = `<h3>Strength: ${data.strength} (${data.score}/5)</h3>`;
-            if (data.feedback.length > 0) {
-                html += '<ul>' + data.feedback.map(f => `<li>${f}</li>`).join('') + '</ul>';
+            
+            // Show result container
+            document.getElementById('result').style.display = 'block';
+            
+            // Set Text & Score
+            const strengthText = document.getElementById('strength-text');
+            const scoreBadge = document.getElementById('score-badge');
+            
+            strengthText.textContent = `Strength: ${data.strength}`;
+            scoreBadge.textContent = `${data.score}/5`;
+            
+            // Set dynamic colors based on strength
+            let colorClassText = 'text-weak';
+            let colorClassBg = 'bg-weak';
+            let percentage = (data.score / 5) * 100;
+            
+            if (data.strength === "Strong") {
+                colorClassText = 'text-strong';
+                colorClassBg = 'bg-strong';
+            } else if (data.strength === "Moderate") {
+                colorClassText = 'text-moderate';
+                colorClassBg = 'bg-moderate';
             }
-            resultDiv.innerHTML = html;
+            
+            // Clear old color classes
+            strengthText.className = colorClassText;
+            
+            // Animate meter
+            const meterFill = document.getElementById('meter-fill');
+            meterFill.className = `meter-fill ${colorClassBg}`;
+            meterFill.style.width = `${percentage}%`;
+            
+            // Set Feedback list
+            const feedbackList = document.getElementById('feedback-list');
+            if (data.feedback.length > 0) {
+                feedbackList.innerHTML = data.feedback.map(f => `<li>${f}</li>`).join('');
+            } else {
+                feedbackList.innerHTML = `<li>Awesome! Your password meets all security criteria.</li>`;
+            }
         }
     </script>
 </body>
