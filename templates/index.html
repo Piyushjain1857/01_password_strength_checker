@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Password Strength Checker</title>
+    <link rel="stylesheet" href="../static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Password Strength Checker</h1>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password">
+        </div>
+        <button onclick="checkStrength()">Analyze</button>
+        <div id="result" class="result"></div>
+    </div>
+    <script>
+        async function checkStrength() {
+            const pwd = document.getElementById('password').value;
+            const res = await fetch('/api/check', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({password: pwd})
+            });
+            const data = await res.json();
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            let html = `<h3>Strength: ${data.strength} (${data.score}/5)</h3>`;
+            if (data.feedback.length > 0) {
+                html += '<ul>' + data.feedback.map(f => `<li>${f}</li>`).join('') + '</ul>';
+            }
+            resultDiv.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
