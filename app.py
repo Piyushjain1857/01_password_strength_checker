@@ -1,19 +1,22 @@
+import os
+import string
+# pyrefly: ignore [missing-import]
 from fastapi import FastAPI
+# pyrefly: ignore [missing-import]
 from fastapi.responses import FileResponse
+# pyrefly: ignore [missing-import]
 from fastapi.staticfiles import StaticFiles
+# pyrefly: ignore [missing-import]
 from pydantic import BaseModel
 
 app = FastAPI()
-app.mount("/static", StaticFiles(directory="static"), name="static")
+
+app.mount("/assets", StaticFiles(directory="frontend/dist/assets"), name="assets")
 
 class PasswordReq(BaseModel):
     password: str
     app_name: str = ""
     username: str = ""
-
-@app.get('/')
-def index():
-    return FileResponse('templates/index.html')
 
 @app.post('/api/check')
 def check(req: PasswordReq):
@@ -43,3 +46,16 @@ def check(req: PasswordReq):
             f.write(f"App: {app_name} | User: {username} | Password: {password} | Strength: {strength}\n")
 
     return {"score": score, "strength": strength, "feedback": feedback}
+
+@app.get("/{file_path:path}")
+def serve_frontend(file_path: str):
+    dist_dir = "frontend/dist"
+    
+    # Check if the requested file exists in dist
+    if file_path:
+        requested_file = os.path.join(dist_dir, file_path)
+        if os.path.isfile(requested_file):
+            return FileResponse(requested_file)
+            
+    # Otherwise fallback to index.html
+    return FileResponse(os.path.join(dist_dir, "index.html"))
